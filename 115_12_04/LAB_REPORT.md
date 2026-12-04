@@ -7,17 +7,18 @@
 ## 實驗環境與證據界線
 
 - 依第 9 週教師簡報、starter、examples 整理；專案放在 `115_12_04/java-09/`。
-- 編譯與執行是在 AI 的 Linux 工作環境以 **OpenJDK 21** 完成，**不是我本人在 IntelliJ IDEA 的操作紀錄**。指令：`javac -encoding UTF-8 -d out src/*.java`。
-- 尚未做、不宣稱完成：GitHub Desktop commit／push、到 GitHub 網頁核對、在新位置 clone 重跑（G 段，見最後）。
-- 編譯錯誤訊息為 JDK 21 的字句，教師簡報用 JDK 22，字句可能略有不同。
+- **本人實測**：在 IntelliJ IDEA 終端機（PowerShell），JDK 24.0.1，執行 `javac -encoding UTF-8 -d out src/*.java`，再執行 `MissionLog`、`CompareMissions`、`HeavyRoverTry`、`SampleReportDemo`、`SampleBatchDemo`，輸出與本報告所列相同；B4 實驗一也由本人在 `experiments/` 副本完成。
+- **AI 協助的補充驗證**：AI 在 Linux 工作環境以 OpenJDK 21 另外跑了 B4 實驗二、漏寫 `public` 的錯誤、放 9 份樣本的盒子與 ai-check 副本；這些在文中標示「AI 環境」，不是本人操作。
+- 預測欄是依講義規則推算的結果，由 AI 協助整理，不是我在執行前獨立寫下的。
+- 編譯錯誤字句：本人實測為 JDK 24.0.1，AI 環境為 JDK 21，教師簡報用 JDK 22，字句可能略有不同。
 
 ## A. 第八週基準與預測
 
-預測：
+推算（依講義規則）：
 - `Rover rover = new HeavyRover(20, 0);` 宣告型態是 `Rover`，實際物件是 `HeavyRover`；探索產量由實際物件的 `exploreYield()` 決定，所以是 HeavyRover 的 3 份。
 - `{1, 1, 2}`：一般車探索兩次只有 4 份，需要第 3 步掃描才到 5 份，所以讀 3 步；重型車兩次探索就有 6 份，第 3 步不會被讀取。預期一般車 6/5/3、重型車 8/6/2（能源／樣本／行動次數）。
 
-實際執行 `CompareMissions`（TODO 完成後）：
+本人實際執行 `CompareMissions`（TODO 完成後，JDK 24.0.1）：
 
 ```text
 === 一般探測車 ===
@@ -41,21 +42,21 @@
 電量百分比=40.0
 ```
 
-與預測相同。
+與推算相同。
 
 ## B. 抽象 Rover（TODO 1、TODO 2）
 
 - TODO 1：`StandardRover` 加上 `@Override protected int exploreYield() { return 2; }`。
 - TODO 2：`Rover` 改成 `public abstract class Rover`，`exploreYield()` 改成 `protected abstract int exploreYield();`，其餘欄位、建構子、`execute`、`explore` 不動。
 - 先做 TODO 1 再做 TODO 2，是為了讓編譯問題只出現在這一次的改動。
-- 回歸檢查：`MissionLog` 一般車 6/5/3；`CompareMissions` 兩台車輸出與 A 段逐行相同；`HeavyRoverTry` 15 項全部「相符」、0 項「不符」。行為沒有改變。
+- 回歸檢查（本人實測）：`MissionLog` 一般車 6/5/3；`CompareMissions` 兩台車輸出與 A 段逐行相同；`HeavyRoverTry` 15 項全部「相符」、0 項「不符」。行為沒有改變。
 
 ### B4 編譯實驗（在副本做，正式 src 保持可編譯）
 
-| 實驗 | 改動 | 預測 | 實際第一個診斷（JDK 21） |
+| 實驗 | 改動 | 推算 | 實際第一個診斷 |
 |---|---|---|---|
-| 一 | `CompareMissions` 的 `new StandardRover(20, 0)` 改成 `new Rover(20, 0)` | 編譯失敗，抽象類別不能建立物件 | `Rover is abstract; cannot be instantiated` |
-| 二 | 刪除 `StandardRover` 的 `exploreYield()` 覆寫 | 編譯失敗，具體子類別沒交代抽象方法 | `StandardRover is not abstract and does not override abstract method exploreYield() in Rover` |
+| 一 | `CompareMissions` 的 `new StandardRover(20, 0)` 改成 `new Rover(20, 0)` | 編譯失敗，抽象類別不能建立物件 | `Rover is abstract; cannot be instantiated`（本人實測，JDK 24.0.1） |
+| 二 | 刪除 `StandardRover` 的 `exploreYield()` 覆寫 | 編譯失敗，具體子類別沒交代抽象方法 | `StandardRover is not abstract and does not override abstract method exploreYield() in Rover`（AI 環境，JDK 21） |
 
 **Mission 為何仍可把欄位宣告為 Rover？** 抽象類別不能被 `new`，但可以當宣告型態；欄位裡實際放的一定是具體子類別（`StandardRover` 或 `HeavyRover`）的物件，所以 `Mission` 的程式完全不用改。
 
@@ -80,7 +81,7 @@
 - 3c：`SampleTray implements SampleSource`，`@Override public int getSamples()` 回傳自己的欄位。
 - 4：`SampleReport.print(String label, SampleSource source)`，印 `<label> 樣本數=<數量>`；`SampleReportDemo` 依序呼叫 heavy、tray、empty。
 
-預測：重型探測車 6（探索兩次 3＋3）、樣本盒 4、空盒 0。實際輸出：
+推算：重型探測車 6（探索兩次 3＋3）、樣本盒 4、空盒 0。本人實際輸出：
 
 ```text
 重型探測車 樣本數=6
@@ -88,11 +89,11 @@
 空盒 樣本數=0
 ```
 
-與預測相同。能抓出「寫死數字」的額外輸入：放 9 份的盒子，實際印出 `九份盒 樣本數=9`，同一次也印 `四份盒 樣本數=4`，表示數量真的是從各自物件取得。
+與推算相同（本人實測 `SampleReportDemo` 為 6、4、0）。能抓出「寫死數字」的額外輸入：放 9 份的盒子，AI 環境實際印出 `九份盒 樣本數=9`，同一次也印 `四份盒 樣本數=4`，表示數量真的是從各自物件取得。
 
 ### 編譯實驗：介面方法漏寫 public
 
-把 `SampleTray.getSamples()` 的 `public` 拿掉，編譯器報：
+把 `SampleTray.getSamples()` 的 `public` 拿掉，AI 環境（JDK 21）編譯器報：
 
 ```text
 SampleTray.java:16: error: getSamples() in SampleTray cannot implement getSamples() in SampleSource
@@ -115,7 +116,7 @@ SampleTray.java:16: error: getSamples() in SampleTray cannot implement getSample
 
 ## D. 第一部分範例回顧（examples/）
 
-三個範例分開編譯、執行（`javac -encoding UTF-8 -d out-examples examples/*.java`）：
+三個範例由 AI 在 OpenJDK 21 分開編譯、執行（`javac -encoding UTF-8 -d out-examples examples/*.java`）：
 
 | 範例 | 輸出 |
 |---|---|
@@ -139,7 +140,7 @@ SampleTray.java:16: error: getSamples() in SampleTray cannot implement getSample
 
 新增 `SampleBatch.java` 與 `SampleBatchDemo.java`；`SampleBatch implements SampleSource`，建構子收兩批數量，`getSamples()` 回傳合計；**沒有新增或修改 `SampleReport`**，直接呼叫既有的 `SampleReport.print`。
 
-| 案例 | 兩批 | 預期總數 | 實際輸出 | 漏算第一批會印 | 漏算第二批會印 |
+| 案例 | 兩批 | 預期總數 | 實際輸出（本人實測） | 漏算第一批會印 | 漏算第二批會印 |
 |---|---|---:|---|---:|---:|
 | 自選案例 | 3、8 | 11 | `混合樣本 樣本數=11` | 8 | 3 |
 | 邊界 | 0、0 | 0 | `空批次 樣本數=0` | 0 | 0 |
@@ -151,11 +152,10 @@ SampleTray.java:16: error: getSamples() in SampleTray cannot implement getSample
 
 ## G. 保存與取回
 
-- [x] 正式 src 重新編譯，執行 `CompareMissions`、`SampleReportDemo`、`SampleBatchDemo`（AI 環境，JDK 21）。
-- [ ] GitHub Desktop 檢查差異 → commit → push（尚未做）。
-- [ ] 到 GitHub 網頁核對原始碼、LAB_REPORT.md、AI_USAGE.md（尚未做）。
-- [ ] 在原 repo 以外的新位置 clone，重新編譯、執行 `SampleReportDemo`，記下實際三行與 commit（尚未做）。
-- 已排除 `out/`、`.class`、`experiments/`、`ai-check/`（`java-09/.gitignore`）。
+- 已完成：正式 `src` 重新編譯，本人執行 `CompareMissions`、`SampleReportDemo`、`SampleBatchDemo`（JDK 24.0.1）；已建立本週資料夾與兩份報告。
+- 已排除：`out/`、`.class`、`experiments/`、`ai-check/`、`.idea/`、`.venv/`（`java-09/.gitignore` 與提交時不勾選）。
+- 尚未完成：GitHub commit／push、到 GitHub 網頁核對、在原 repo 以外的位置 clone 重跑。因此本報告**不提供** commit 編號與 clone 輸出；這三項完成前不宣稱已驗證。
+- 另外，本機的舊週次資料夾（`115_11_20`、`115_11_27`）曾由我自行搬動進 `Homework` 子資料夾，這與本週作業無關，不納入本次提交。
 
 ## 心得
 
